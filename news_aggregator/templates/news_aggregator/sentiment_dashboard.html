@@ -1,0 +1,47 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="glow-text mb-4">Sentiment Analytics</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="cyber-card">
+                <h5 class="text-info mb-3">Sentiment Distribution</h5>
+                <canvas id="sentimentPieChart" style="max-height: 400px;"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cyber-card mb-3">
+                <h6 class="text-muted">Total Analyzed</h6>
+                <h2 class="glow-text">{{ total }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ctx = document.getElementById('sentimentPieChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positive', 'Negative', 'Neutral'],
+            datasets: [{
+                data: [{{ pos }}, {{ neg }}, {{ neu }}],
+                backgroundColor: ['#00ff88', '#ff4444', '#00d2ff'],
+                borderWidth: 0,
+                hoverOffset: 20
+            }]
+        },
+        options: {
+            cutout: '70%',
+            plugins: {
+                legend: { labels: { color: '#fff' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="auth-container" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="auth-card" style="background: rgba(10, 15, 25, 0.85); backdrop-filter: blur(10px); border: 2px solid #00d2ff; padding: 40px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center;">
+        <div class="auth-header">
+            <i class="fas fa-fingerprint" style="font-size: 3rem; color: #00d2ff; text-shadow: 0 0 15px #00d2ff;"></i>
+            <h2 style="color: white; margin-top: 15px; text-shadow: 0 0 10px #00d2ff;">Authorization</h2>
+            <p style="color: #00d2ff; font-size: 0.8rem; letter-spacing: 1px;">SCANNING CREDENTIALS...</p>
+        </div>
+
+        <form method="POST" style="text-align: left; margin-top: 25px;">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div style="margin-bottom: 20px;">
+                <label style="color: #00d2ff; font-size: 0.75rem; text-transform: uppercase;">{{ field.label }}</label>
+                <div class="input-wrapper">
+                    {{ field }}
+                </div>
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="login-btn">
+                VERIFY & ENTER
+            </button>
+        </form>
+
+        <div style="margin-top: 25px; border-top: 1px solid #222; padding-top: 15px;">
+            <p style="color: #888; font-size: 0.9rem;">New User? <a href="{% url 'signup' %}" style="color: #00d2ff; text-decoration: none;">Create ID</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling the Django-generated inputs */
+    input[type="text"], input[type="password"], input[type="email"] {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.6) !important;
+        border: 1px solid #444 !important;
+        color: white !important;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 5px;
+    }
+    input:focus { border-color: #00d2ff !important; outline: none; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); }
+
+    .login-btn {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 2px solid #00d2ff;
+        color: #00d2ff;
+        font-weight: bold;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: 0.4s;
+        border-radius: 8px;
+    }
+    .login-btn:hover {
+        background: #00d2ff;
+        color: black;
+        box-shadow: 0 0 25px #00d2ff;
+    }
+</style>
+{% endblock %}

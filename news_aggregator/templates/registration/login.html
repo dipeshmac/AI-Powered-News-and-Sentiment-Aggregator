@@ -1,0 +1,26 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="cyber-card p-5" style="width: 100%; max-width: 400px; border: 1px solid #00d2ff; box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);">
+        <h2 class="glow-text text-center mb-4" style="color: #00d2ff; text-shadow: 0 0 10px #00d2ff;">Admin Access</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="text-info small text-uppercase fw-bold">Username</label>
+                <input type="text" name="username" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <div class="mb-4">
+                <label class="text-info small text-uppercase fw-bold">Password</label>
+                <input type="password" name="password" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <button type="submit" class="btn btn-outline-info w-100 fw-bold">Login to Database</button>
+        </form>
+        
+        {% if form.errors %}
+            <p class="text-danger small mt-3 text-center">Invalid username or password.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

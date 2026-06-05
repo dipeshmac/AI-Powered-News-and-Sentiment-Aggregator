@@ -1,0 +1,103 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block extra_css %}
+<style>
+    /* 1. THE "KILLER" RULE: This breaks the content out of the base.html sidebar constraints */
+    body { overflow-x: hidden; }
+    
+    /* Targets the main content area in base.html and forces it to be full-width */
+    main.col-md-10 {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        left: 0 !important;
+    }
+
+    /* Hides the sidebar only on this page so your rows have room */
+    nav.sidebar {
+        display: none !important;
+    }
+
+    /* 2. HORIZONTAL ROW LOGIC (Part 1 of your drawing) */
+    .blueprint-row-shorts {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 15px;
+        padding: 20px;
+        background: #000;
+        scrollbar-width: thin;
+    }
+
+    .blueprint-row-shorts::-webkit-scrollbar { height: 5px; }
+    .blueprint-row-shorts::-webkit-scrollbar-thumb { background: #00d2ff; }
+
+    .short-card {
+        flex: 0 0 160px !important; /* Forces the horizontal row width */
+        aspect-ratio: 9 / 16;
+        border: 1px solid #00d2ff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* 3. TWO-COLUMN GRID LOGIC (Part 3 of your drawing) */
+    .blueprint-grid-news {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important; /* EXACTLY 2 COLUMNS */
+        gap: 20px;
+        padding: 20px;
+        background: #000;
+    }
+
+    .news-card-wide {
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .ratio-16-9 { width: 100%; aspect-ratio: 16 / 9; }
+    iframe { width: 100% !important; height: 100% !important; border: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="master-container">
+    
+    <h5 style="color: #00d2ff; padding: 20px 0 0 20px; background: #000; margin: 0;">SHORTS</h5>
+    <div class="blueprint-row-shorts">
+        {% for reel in reels %}
+            {% if reel.is_vertical %}
+            <div class="short-card">
+                <iframe src="{{ reel.video_url }}" allowfullscreen></iframe>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div style="padding: 15px 20px; background: #111; display: flex; gap: 10px; border-bottom: 1px solid #222;">
+        <a href="?cat=news" style="color:white; border:1px solid #00d2ff; padding:5px 15px; border-radius:20px; text-decoration:none;">World News</a>
+        <a href="?cat=tech" style="color:white; border:1px solid #00d2ff; padding:5px 15px; border-radius:20px; text-decoration:none;">Tech</a>
+    </div>
+
+    <h5 style="color: white; padding: 20px 0 0 20px; background: #000; margin: 0;">FEATURED NEWS</h5>
+    <div class="blueprint-grid-news">
+        {% for reel in reels %}
+            {% if not reel.is_vertical %}
+            <div class="news-card-wide">
+                <div class="ratio-16-9">
+                    <iframe src="{{ reel.video_url }}" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px; color: white; font-size: 0.85rem;">
+                    {{ reel.title|truncatechars:50 }}
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

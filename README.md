@@ -1,4 +1,4 @@
-# 🤖 AI-Powered News & Sentiment Aggregator
+# 🤖 AI-Powered News & Sentiment Aggregator v2.0
 
 
 A high-performance news intelligence tool that aggregates real-time global news and performs automated sentiment analysis using Google Gemini 2.5 Flash.

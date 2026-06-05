@@ -1,0 +1,75 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="auth-wrapper" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="auth-card" style="background: rgba(10, 15, 25, 0.85); backdrop-filter: blur(10px); border: 2px solid #00d2ff; padding: 40px; border-radius: 20px; width: 100%; max-width: 450px; box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);">
+        
+        <div class="text-center mb-4">
+            <i class="fas fa-user-plus" style="font-size: 3rem; color: #00d2ff; text-shadow: 0 0 10px #00d2ff;"></i>
+            <h2 style="color: white; margin-top: 15px;">Create Identity</h2>
+            <p style="color: #00d2ff; font-size: 0.8rem; letter-spacing: 1px;">INITIALIZING REGISTRATION PROTOCOL</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div style="margin-bottom: 20px; text-align: left;">
+                <label style="color: #00d2ff; font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 5px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="color: #666; font-size: 0.7rem;">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <p style="color: #ff4444; font-size: 0.75rem; margin: 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="cyber-btn">
+                AUTHENTICATE & REGISTER
+            </button>
+        </form>
+
+        <div style="margin-top: 25px; border-top: 1px solid #222; padding-top: 15px; text-align: center;">
+            <p style="color: #888; font-size: 0.9rem;">Existing ID? <a href="{% url 'login' %}" style="color: #00d2ff; text-decoration: none;">Authorize Here</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling the Django Form Inputs */
+    input[type="text"], input[type="password"], input[type="email"] {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.5) !important;
+        border: 1px solid #333 !important;
+        color: white !important;
+        padding: 12px;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+    input:focus {
+        border-color: #00d2ff !important;
+        outline: none;
+        box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+    }
+
+    .cyber-btn {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 2px solid #00d2ff;
+        color: #00d2ff;
+        font-weight: bold;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: 0.4s;
+        border-radius: 8px;
+    }
+    .cyber-btn:hover {
+        background: #00d2ff;
+        color: black;
+        box-shadow: 0 0 25px #00d2ff;
+    }
+</style>
+{% endblock %}

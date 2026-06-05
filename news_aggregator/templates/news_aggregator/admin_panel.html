@@ -1,0 +1,281 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<style>
+    /* 1. FLEXBOX WRAPPER: This fixes the alignment and prevents overlapping */
+    .admin-container {
+        display: flex;
+        width: 100%;
+        min-height: 100vh;
+    }
+
+    /* 2. SIDEBAR: Fixed width and height */
+    .admin-sidebar {
+        width: 260px;
+        min-width: 260px;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        border-right: 1px solid #dee2e6;
+        padding-top: 2rem;
+        z-index: 1000;
+    }
+
+    /* 3. MAIN CONTENT: Pushed to the right automatically */
+    .admin-main {
+        flex-grow: 1;
+        padding: 40px;
+        background: #ffffff;
+        overflow-y: auto;
+    }
+
+    .card {
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-link.active {
+        background: #e9ecef;
+        color: #0d6efd !important;
+        font-weight: bold;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+
+<div class="admin-container">
+    <nav class="admin-sidebar d-none d-md-block">
+        <h5 class="px-4 mb-4 text-primary fw-bold">Admin Controls</h5>
+        <ul class="nav flex-column gap-2 px-3">
+            <li class="nav-item">
+                <a class="nav-link active rounded p-2" href="#dashboard-sec">
+                    <i class="fas fa-th-large me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted p-2" href="#user-management-sec">
+                    <i class="fas fa-users me-2"></i>User Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted p-2" href="#ai-settings-sec">
+                    <i class="fas fa-cog me-2"></i>AI Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted p-2" href="#system-logs-sec">
+                    <i class="fas fa-history me-2"></i>System Logs
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="admin-main">
+        <div id="dashboard-sec" class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <h2 class="fw-bold text-dark">AI News Aggregator <small class="text-muted fs-6">Admin Panel</small></h2>
+            <div class="text-secondary small">
+                {{ current_time|date:"M d, Y" }} | {{ current_time|date:"h:i A" }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card p-4" style="background: #eef2ff;">
+                    <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-chart-pie me-2"></i>System Overview</h5>
+                    <div class="row align-items-center">
+                        <div class="col-5">
+                            <canvas id="adminSystemChart" style="max-height: 180px;"></canvas>
+                        </div>
+                        <div class="col-7">
+                            <div class="mb-2 d-flex justify-content-between">
+                                <span>Positive</span>
+                                <span class="badge bg-success bg-opacity-25 text-success">{{ pos_percent|default:"0"}}%</span>
+                            </div>
+                            <div class="mb-2 d-flex justify-content-between">
+                                <span>Negative</span>
+                                <span class="badge bg-danger bg-opacity-25 text-danger">{{ neg_percent|default:"0"}}%</span>
+                            </div>
+                            <div class="mb-3 d-flex justify-content-between">
+                                <span>Neutral</span>
+                                <span class="badge bg-primary bg-opacity-25 text-primary">{{ neu_percent|default:"0"}}%</span>
+                            </div>
+                            <hr>
+                            <div class="text-center">
+                                <h4 class="fw-bold mb-0">{{ total_articles|default:"0" }}</h4>
+                                <small class="text-muted">TOTAL PROCESSED</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card p-4" style="background: #fff4e6; height: calc(100% - 2rem);">
+                    <h5 class="fw-bold mb-3 text-warning"><i class="fas fa-bolt me-2"></i>Live Activity Feed</h5>
+                    <div class="overflow-auto" style="max-height: 200px;">
+                        {% for log in recent_logs %}
+                        <div class="mb-2 p-2 rounded bg-white border-start border-4 border-warning small">
+                            <strong>{{ log.user.username|default:"System" }}</strong> processed an article
+                            <span class="badge bg-light text-dark float-end">Success</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted small text-center py-4">Waiting for new activity...</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="user-management-sec" class="card p-4" style="background: #f0fdf4;">
+            <h5 class="fw-bold mb-4 text-success"><i class="fas fa-user-shield me-2"></i>User Management</h5>
+            <table class="table table-hover bg-white rounded overflow-hidden">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Last Login</th>
+                        <th>Sentiment Profile</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.last_login|date:"M d, Y" }}</td>
+                        <td><span class="badge bg-light text-success border border-success">Stable</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'user_history' u.id %}" class="btn btn-sm btn-outline-success">
+                                View History
+                            </a>
+                            <form action="{% url 'reset_board' u.id %}" method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Wait! This will delete ALL history for {{ u.username }}. Proceed?');">
+                                    Reset Board
+                                </button>
+                            </form>
+                            <form action="{% url 'delete_user' u.id %}" method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this account permanently?');"
+                                style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-user-times"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="mt-5 p-3 rounded"
+                style="background: rgba(220, 53, 69, 0.05); border: 1px dashed rgba(220, 53, 69, 0.2);">
+                <h6 class="text-danger fw-bold mb-3"><i class="fas fa-history me-2"></i>Recent Account Deletions</h6>
+                <table class="table table-sm table-borderless small mb-0">
+                    <thead class="text-muted">
+                        <tr>
+                            <th>Username</th>
+                            <th>Deleted On</th>
+                            <th>Deleted By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in deletion_logs %}
+                        <tr>
+                            <td><strong>{{ log.username }}</strong></td>
+                            <td class="text-muted">{{ log.deleted_at|date:"M d, Y H:i" }}</td>
+                            <td class="text-info">{{ log.deleted_by.username }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-2">No deletion logs found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="ai-settings-sec" class="card p-4" style="background: #f5f3ff;">
+            <h5 class="fw-bold mb-4" style="color: #6d28d2;"><i class="fas fa-cog me-2"></i>AI Settings</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Primary Model</label>
+                    <select class="form-select border-0 shadow-sm">
+                        <option selected>Gemini 2.5 Flash</option>
+                        <option>Gemini-3-flash-preview</option>
+                        <option>gemini-2.5-flash-light</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Analysis Language</label>
+                    <div class="p-2 bg-white rounded shadow-sm small">Auto-Detect (Global)</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">API Status</label>
+                    <div class="p-2 bg-white rounded shadow-sm text-success small">
+                        <i class="fas fa-check-circle me-1"></i> Connected to Google Cloud
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="system-logs-sec" class="card p-4 bg-light">
+            <h5 class="fw-bold mb-3 text-secondary"><i class="fas fa-history me-2"></i>System Logs</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-borderless small">
+                    <thead>
+                        <tr class="border-bottom">
+                            <th>Log ID</th>
+                            <th>Triggered By</th>
+                            <th>Event Description</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs|slice:":3" %}
+                        <tr>
+                            <td>#{{ forloop.counter }}</td>
+                            <td>{{ log.user.username }}</td>
+                            <td>Sentiment Extraction</td>
+                            <td>OK</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('adminSystemChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Positive', 'Negative', 'Neutral'],
+                datasets: [{
+                    data: [
+                        {{ pos|default:"0" }},
+                        {{ neg|default:"0" }},
+                        {{ neu|default:"0" }}
+                    ],
+                    backgroundColor: ['#b5ead7', '#ff9aa2', '#c7ceea'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                cutout: '80%',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+</script>
+{% endblock %}

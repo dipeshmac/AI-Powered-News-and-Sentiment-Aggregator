@@ -1,0 +1,39 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Activity for <span class="text-primary">{{ target_user.username }}</span></h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Admin Panel</a>
+    </div>
+
+    <div class="card shadow border-0 rounded-4 p-4">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Article Title</th>
+                    <th>Sentiment</th>
+                    <th>Date/Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in articles %}
+                <tr>
+                    <td>{{ article.title }}</td>
+                    <td>
+                        <span class="badge {% if article.sentiment == 'Positive' %}bg-success{% elif article.sentiment == 'Negative' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ article.sentiment }}
+                        </span>
+                    </td>
+                    <td class="text-muted">{{ article.created_at|date:"M d, Y | h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center py-5">This user hasn't processed any articles yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <title>AI News Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/cyber_style.css' %}?v=1.1">
+    <link rel="icon" href="data:,">
+</head>
+
+<body>
+    <!-- added 10/02/2026 -->
+    <header class="header-top d-flex justify-content-between align-items-center p-3"
+        style="background: rgba(0,0,0,0.5); border-bottom: 1px solid #00d2ff;">
+        <div class="weather-widget text-info ms-3">
+            <i class="fas fa-cloud-sun"></i>
+            <span id="weather-temp">
+                {% if weather %}
+                {{ weather.city }}: {{ weather.temp }}°C | {{ weather.desc }}
+                {% else %}
+                Weather Unavailable
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="d-flex align-items-center me-3">
+            <form method="GET" action="{% url 'news_home' %}" class="me-3">
+                {% if query %}
+                <input type="hidden" name="q" value="{{ query }}">
+                {% endif %}
+
+                <select name="lang" onchange="this.form.submit()" class="bg-dark text-info border-info rounded px-2">
+                    <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                    <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
+                    <option value="gu" {% if current_lang == 'gu' %}selected{% endif %}>ગુજરાતી (Gujarati)</option>
+                </select>
+            </form>
+            <button id="toggleTheme" class="btn btn-outline-info btn-sm">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    {% if user.is_authenticated %}
+    <div class="category-bar py-2" ...>
+        <div class="container-fluid d-flex justify-content-center flex-wrap">
+            <a href="{% url 'news_home' %}" class="btn btn-sm btn-outline-info mx-1 my-1">All</a>
+            <a href="?category=Cities&q=Indian+Cities" class="btn btn-sm btn-outline-info mx-1 my-1">Cities</a>
+            <a href="?category=UPSC&q=UPSC+Exam" class="btn btn-sm btn-outline-info mx-1 my-1">UPSC</a>
+            <a href="?category=Politics&q=India+Politics" class="btn btn-sm btn-outline-info mx-1 my-1">Politics</a>
+            <a href="?category=Sports&q=Cricket+Sports" class="btn btn-sm btn-outline-info mx-1 my-1">Sports</a>
+            <a href="?category=Business&q=Business+News" class="btn btn-sm btn-outline-info mx-1 my-1">Business</a>
+            <a href="?category=Stocks&q=Stock+Market+India" class="btn btn-sm btn-outline-info mx-1 my-1">Stocks</a>
+            <a href="?category=Tech&q=Technology+AI" class="btn btn-sm btn-outline-info mx-1 my-1">Tech</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="video-bg">
+        <video autoplay muted loop playsinline id="bgVideo">
+            <source src="{% static 'videos/background_nodes.mp4' %}" type="video/mp4">
+        </video>
+    </div>
+    <div class="video-overlay"></div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 sidebar p-4">
+                <h3 class="glow-text mb-4">AI NEWS</h3>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'news_home' %}">
+                            <i class="fas fa-home me-2"></i> News Feed
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'sentiment' %}">
+                            <i class="fas fa-chart-pie me-2"></i> Sentiment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'ai_dashboard' %}">
+                            <i class="fas fa-robot me-2"></i> AI Dashboard
+                        </a>
+                    </li>
+                    <!-- reel feature -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'news_reels' %}">
+                            <i class="fas fa-play-circle me-2 text-info"></i> News Reels
+                        </a>
+                    </li>
+                    <!-- new add -->
+                    <hr style="border-color: rgba(0, 210, 255, 0.2);">
+
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <div class="nav-link text-info">
+                            <i class="fas fa-user-circle me-2"></i> {{ user.username|truncatechars:10 }}
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link text-danger w-100 text-start"
+                                style="background:none; border:none; padding-left: 15px;">
+                                <i class="fas fa-power-off me-2"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-2 text-info"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus me-2 text-info"></i> Sign Up
+                        </a>
+                    </li>
+                    <!-- {% if user.is_staff %} -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'admin_panel' %}">
+                            <i class="fas fa-user-shield me-2"></i> Admin Dashboard
+                        </a>
+                    </li>
+                    <!-- {% endif %} -->
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <main class="col-md-10 p-4">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggler = document.getElementById('toggleTheme');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+
+            function updateTheme(isLight) {
+                if (isLight) {
+                    body.classList.add('light-mode');
+                    themeIcon.className = 'fas fa-sun'; // Force Sun icon
+                } else {
+                    body.classList.remove('light-mode');
+                    themeIcon.className = 'fas fa-moon'; // Force Moon icon
+                }
+            }
+
+            // 1. Initial Load
+            const savedTheme = localStorage.getItem('theme');
+            updateTheme(savedTheme === 'light');
+
+            // 2. Click Handler
+            themeToggler.onclick = function () {
+                const currentlyLight = body.classList.contains('light-mode');
+                const newThemeIsLight = !currentlyLight;
+
+                updateTheme(newThemeIsLight);
+                localStorage.setItem('theme', newThemeIsLight ? 'light' : 'dark');
+            };
+        });
+    </script>
+</body>
+
+</html>

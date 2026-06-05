@@ -1,0 +1,104 @@
+{% extends 'news_aggregator/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="glow-text mb-4">AI NEWS Dashboard <span class="badge bg-primary fs-6">v2.0</span></h1>
+
+    <div class="row mb-4">
+        <div class="col-md-7">
+            <div class="cyber-card h-100">
+                <h5 class="text-info">Inference Speed (ms)</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="aiSpeedChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="cyber-card h-100 text-center d-flex flex-column justify-content-center">
+                <h6 class="text-muted text-uppercase">Model Accuracy</h6>
+                <div class="display-1 fw-bold glow-text">98%</div>
+                <p class="text-success small">▲ 1.2% from last sync</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for label, value in metrics.items %}
+        <div class="col-md-2 col-sm-4 mb-3">
+            <div class="cyber-card text-center py-3">
+                <div class="text-muted small mb-1">{{ label }}</div>
+                <div class="h4 mb-0 glow-text">{{ value }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('aiSpeedChart').getContext('2d');
+        
+        // 1. Create the chart instance
+        const aiChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '4', '5', '6', '7'],
+                datasets: [{
+                    label: 'Inference Speed',
+                    data: {{ speed_data|safe }},
+                    borderColor: '#00d2ff',
+                    backgroundColor: 'rgba(0, 210, 255, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1000 }, // Smooth slide animation
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#888' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } }
+                }
+            }
+        });
+
+        // 2. THE MISSING FUNCTION: This fetches the numbers from your /api/chart-data/
+        function fetchNewData() {
+            fetch('/api/chart-data/') 
+                .then(response => response.json())
+                .then(data => {
+                    // Update the line data
+                    aiChart.data.datasets[0].data = data.speed_data;
+                    
+                    // Update the chart with animation
+                    aiChart.update(); 
+
+                    // Update the "Success" and "Latency" text boxes live
+                    updateMetricBoxes(data);
+                })
+                .catch(error => console.error('Live Update Error:', error));
+        }
+
+        // Helper to find and update the metric boxes
+        function updateMetricBoxes(data) {
+            document.querySelectorAll('.cyber-card').forEach(card => {
+                if(card.innerText.includes('Success')) {
+                    card.querySelector('.glow-text').innerText = data.success_count;
+                }
+                if(card.innerText.includes('Latency')) {
+                    const latest = data.speed_data[data.speed_data.length - 1];
+                    card.querySelector('.glow-text').innerText = latest + "ms";
+                }
+            });
+        }
+
+        // 3. START THE LIVE TIMER: Runs every 5 seconds
+        setInterval(fetchNewData, 5000); 
+    });
+</script>
+{% endblock %}
